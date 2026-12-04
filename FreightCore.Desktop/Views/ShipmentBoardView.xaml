@@ -4,7 +4,7 @@
              xmlns:domain="clr-namespace:FreightCore.Domain.Entities;assembly=FreightCore.Domain"
              xmlns:controls="clr-namespace:FreightCore.Desktop.Controls">
     <Grid Margin="24,18,24,24">
-        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="12" /><RowDefinition Height="1.15*" /><RowDefinition Height="12" /><RowDefinition Height="1.35*" /></Grid.RowDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="1.15*" /><RowDefinition Height="12" /><RowDefinition Height="1.35*" /></Grid.RowDefinitions>
         <DockPanel>
             <StackPanel>
                 <TextBlock Text="Road freight shipments" FontSize="20" FontWeight="SemiBold" />
@@ -21,7 +21,14 @@
             </StackPanel>
         </DockPanel>
 
-        <DataGrid Grid.Row="2" ItemsSource="{Binding ShipmentsView}"
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8">
+            <Button Content="Previous" Command="{Binding PreviousPageCommand}" Padding="8,2" />
+            <TextBlock Text="{Binding PageLabel}" Margin="10,0" VerticalAlignment="Center" FontSize="11" />
+            <Button Content="Next" Command="{Binding NextPageCommand}" Padding="8,2" />
+            <Button Content="Refresh" Command="{Binding RefreshPageCommand}" Padding="8,2" Margin="8,0" />
+            <TextBlock Text="{Binding OperationError}" Foreground="Firebrick" />
+        </StackPanel>
+        <DataGrid Grid.Row="2" ItemsSource="{Binding ShipmentsView}" ToolTip="Sorting and grouping apply to this page; pages are ordered by booking date."
                   SelectedItem="{Binding SelectedShipment, Mode=TwoWay}"
                   SelectionMode="Single" SelectionUnit="FullRow" CanUserSortColumns="True"
                   IsSynchronizedWithCurrentItem="False"

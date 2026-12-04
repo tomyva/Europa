@@ -15,8 +15,8 @@ public sealed class ShipmentListViewModelTests
         var viewModel = new ShipmentListViewModel(new TestShipmentService(first, second));
 
         Assert.Equal(2, viewModel.Shipments.Count);
-        Assert.Same(first, viewModel.Shipments[0]);
-        Assert.Same(second, viewModel.Shipments[1]);
+        Assert.Contains(first, viewModel.Shipments);
+        Assert.Contains(second, viewModel.Shipments);
         Assert.Null(viewModel.SelectedShipment);
     }
 

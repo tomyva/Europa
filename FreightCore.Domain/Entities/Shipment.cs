@@ -19,6 +19,7 @@ public sealed record Shipment
         };
 
     public Guid Id { get; init; } = Guid.NewGuid();
+    public byte[] RowVersion { get; init; } = [];
     public required string ShipmentNumber { get; init; }
     public required string Customer { get; init; }
     public required string Origin { get; init; }

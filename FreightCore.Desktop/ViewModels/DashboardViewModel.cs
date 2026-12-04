@@ -9,11 +9,11 @@ public partial class DashboardViewModel : ObservableObject
 {
     public DashboardViewModel(IShipmentService shipmentService)
     {
-        var shipments = shipmentService.GetShipments();
-        TotalShipments = shipments.Count;
-        InTransitShipments = shipments.Count(shipment => shipment.Status == ShipmentStatus.InTransit);
-        DeliveredShipments = shipments.Count(shipment => shipment.Status == ShipmentStatus.Delivered);
-        TotalPallets = shipments.Sum(shipment => shipment.PalletCount);
+        var summary = shipmentService.GetSummary();
+        TotalShipments = summary.Total;
+        InTransitShipments = summary.InTransit;
+        DeliveredShipments = summary.Delivered;
+        TotalPallets = summary.Pallets;
     }
 
     [ObservableProperty] private int totalShipments;

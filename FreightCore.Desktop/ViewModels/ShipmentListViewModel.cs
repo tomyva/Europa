@@ -17,7 +17,7 @@ public partial class ShipmentListViewModel : ObservableObject
     public ShipmentListViewModel(IShipmentService shipmentService)
     {
         _shipmentService = shipmentService;
-        Shipments = new ObservableCollection<Shipment>(shipmentService.GetShipments());
+        Shipments = new ObservableCollection<Shipment>();
         _shipmentCollectionViewSource = new CollectionViewSource { Source = Shipments };
         ShipmentsView = _shipmentCollectionViewSource.View;
         _shipmentCollectionViewSource.Filter += OnShipmentFilter;
@@ -27,9 +27,38 @@ public partial class ShipmentListViewModel : ObservableObject
         WorkspaceTabs = [this];
         ActiveWorkspace = this;
         UpdateGroups();
+        LoadPage();
     }
 
     public ObservableCollection<Shipment> Shipments { get; }
+    public int PageNumber { get; private set; } = 1;
+    public int TotalCount { get; private set; }
+    public string PageLabel => $"Page {PageNumber} · {TotalCount:N0} shipments · 50 per page";
+    [ObservableProperty] private string? operationError;
+
+    private void LoadPage()
+    {
+        try
+        {
+            var page = _shipmentService.GetPage(new(PageNumber, 50, SearchText.Trim(), SelectedStatusFilter?.Status));
+            TotalCount = page.TotalCount;
+            if (PageNumber > 1 && page.Items.Count == 0) { PageNumber--; LoadPage(); return; }
+            Shipments.Clear();
+            foreach (var shipment in page.Items) Shipments.Add(shipment);
+            SelectedShipment = null;
+            OnPropertyChanged(nameof(PageLabel));
+            PreviousPageCommand.NotifyCanExecuteChanged(); NextPageCommand.NotifyCanExecuteChanged();
+            OperationError = null;
+        }
+        catch (Exception ex) { OperationError = $"Unable to load shipments: {ex.Message}"; }
+    }
+    private bool CanPreviousPage() => PageNumber > 1;
+    private bool CanNextPage() => PageNumber * 50 < TotalCount;
+    [RelayCommand(CanExecute = nameof(CanPreviousPage))]
+    private void PreviousPage() { PageNumber--; LoadPage(); }
+    [RelayCommand(CanExecute = nameof(CanNextPage))]
+    private void NextPage() { PageNumber++; LoadPage(); }
+    [RelayCommand] private void RefreshPage() => LoadPage();
     public ICollectionView ShipmentsView { get; }
     public IReadOnlyList<ShipmentStatusFilterOption> StatusFilters { get; }
     public ObservableCollection<object> WorkspaceTabs { get; }
@@ -77,9 +106,9 @@ public partial class ShipmentListViewModel : ObservableObject
         ApplyTransitionCommand.NotifyCanExecuteChanged();
     }
 
-    partial void OnSearchTextChanged(string value) => ShipmentsView.Refresh();
+    partial void OnSearchTextChanged(string value) { PageNumber = 1; LoadPage(); }
 
-    partial void OnSelectedStatusFilterChanged(ShipmentStatusFilterOption? value) => ShipmentsView.Refresh();
+    partial void OnSelectedStatusFilterChanged(ShipmentStatusFilterOption? value) { PageNumber = 1; LoadPage(); }
 
     partial void OnGroupByStatusChanged(bool value) => UpdateGroups();
 
@@ -120,9 +149,13 @@ public partial class ShipmentListViewModel : ObservableObject
         if (SelectedShipment is null)
             return;
 
-        var cancelled = _shipmentService.TransitionShipment(
-            SelectedShipment.Id, ShipmentStatus.Cancelled, CancellationReasonDraft, DateTime.Now);
-        ReplaceShipment(cancelled);
+        try
+        {
+            var cancelled = _shipmentService.TransitionShipment(
+                SelectedShipment, ShipmentStatus.Cancelled, CancellationReasonDraft, DateTime.Now);
+            ReplaceShipment(cancelled);
+        }
+        catch (Exception ex) { OperationError = ex.Message; }
     }
 
     [RelayCommand(CanExecute = nameof(CanApplyTransition))]
@@ -131,9 +164,13 @@ public partial class ShipmentListViewModel : ObservableObject
         if (SelectedShipment is null || SelectedTransition is null)
             return;
 
-        var updated = _shipmentService.TransitionShipment(
-            SelectedShipment.Id, SelectedTransition.Value, TransitionNote, DateTime.Now);
-        ReplaceShipment(updated);
+        try
+        {
+            var updated = _shipmentService.TransitionShipment(
+                SelectedShipment, SelectedTransition.Value, TransitionNote, DateTime.Now);
+            ReplaceShipment(updated);
+        }
+        catch (Exception ex) { OperationError = ex.Message; }
     }
 
     private bool HasSelection() => SelectedShipment is not null;
@@ -185,10 +222,7 @@ public partial class ShipmentListViewModel : ObservableObject
 
     private void OnEditorSaved(ShipmentEditorViewModel editor, Shipment shipment)
     {
-        if (editor.IsNew)
-            Shipments.Add(shipment);
-        else
-            ReplaceShipment(shipment);
+        LoadPage();
 
         SelectedShipment = shipment;
         ShipmentsView.Refresh();
@@ -210,13 +244,8 @@ public partial class ShipmentListViewModel : ObservableObject
 
     private void ReplaceShipment(Shipment updated)
     {
-        var index = Shipments.ToList().FindIndex(shipment => shipment.Id == updated.Id);
-        if (index < 0)
-            return;
-
-        Shipments[index] = updated;
-        SelectedShipment = updated;
-        ShipmentsView.Refresh();
+        LoadPage();
+        SelectedShipment = Shipments.FirstOrDefault(s => s.Id == updated.Id);
     }
 
 }
