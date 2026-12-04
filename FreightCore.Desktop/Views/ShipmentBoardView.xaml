@@ -1,0 +1,109 @@
+<UserControl x:Class="FreightCore.Desktop.Views.ShipmentBoardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:domain="clr-namespace:FreightCore.Domain.Entities;assembly=FreightCore.Domain"
+             xmlns:controls="clr-namespace:FreightCore.Desktop.Controls">
+    <Grid Margin="24,18,24,24">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="12" /><RowDefinition Height="1.15*" /><RowDefinition Height="12" /><RowDefinition Height="1.35*" /></Grid.RowDefinitions>
+        <DockPanel>
+            <StackPanel>
+                <TextBlock Text="Road freight shipments" FontSize="20" FontWeight="SemiBold" />
+                <TextBlock Text="Search, review, and update fictional consignments." FontSize="11" Foreground="{StaticResource MutedTextBrush}" Margin="0,3,0,0" />
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBox Width="230" Margin="0,0,8,0" ToolTip="Search shipment number or customer"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                <ComboBox Width="172" Margin="0,0,8,0" ItemsSource="{Binding StatusFilters}"
+                          DisplayMemberPath="Label" SelectedItem="{Binding SelectedStatusFilter, Mode=TwoWay}" />
+                <CheckBox Content="Group by status" IsChecked="{Binding GroupByStatus}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <Button Content="Edit" Command="{Binding EditSelectedShipmentCommand}" Padding="13,7" Margin="0,0,7,0" />
+                <Button Content="＋ New shipment" Command="{Binding OpenNewShipmentCommand}" Padding="13,7" Background="{StaticResource NavyBrush}" Foreground="White" />
+            </StackPanel>
+        </DockPanel>
+
+        <DataGrid Grid.Row="2" ItemsSource="{Binding ShipmentsView}"
+                  SelectedItem="{Binding SelectedShipment, Mode=TwoWay}"
+                  SelectionMode="Single" SelectionUnit="FullRow" CanUserSortColumns="True"
+                  IsSynchronizedWithCurrentItem="False"
+                  controls:ShipmentInteractionAssist.OpenEditorCommand="{Binding EditSelectedShipmentCommand}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="SHIPMENT NO." Binding="{Binding ShipmentNumber}" Width="135" SortMemberPath="ShipmentNumber" />
+                <DataGridTextColumn Header="CUSTOMER" Binding="{Binding Customer}" Width="1.3*" SortMemberPath="Customer" />
+                <DataGridTextColumn Header="ORIGIN" Binding="{Binding Origin}" Width="1.1*" SortMemberPath="Origin" />
+                <DataGridTextColumn Header="DESTINATION" Binding="{Binding Destination}" Width="1.1*" SortMemberPath="Destination" />
+                <DataGridTextColumn Header="PACKAGES" Binding="{Binding PackageCount}" Width="90" SortMemberPath="PackageCount" />
+                <DataGridTextColumn Header="PALLETS" Binding="{Binding PalletCount}" Width="76" SortMemberPath="PalletCount" />
+                <DataGridTextColumn Header="WEIGHT" Binding="{Binding WeightKg, StringFormat={}{0:N0} kg}" Width="110" SortMemberPath="WeightKg" />
+                <DataGridTemplateColumn Header="STATUS" Width="160" SortMemberPath="Status">
+                    <DataGridTemplateColumn.CellTemplate><DataTemplate><controls:ShipmentStatusBadge Status="{Binding Status}" VerticalAlignment="Center" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="BOOKED" Binding="{Binding BookingDate, StringFormat={}{0:dd MMM yyyy}}" Width="115" SortMemberPath="BookingDate" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Border Grid.Row="4" Style="{StaticResource CardStyle}" Padding="16,13">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="1.6*" /><ColumnDefinition Width="14" /><ColumnDefinition Width="0.9*" /></Grid.ColumnDefinitions>
+                <Grid>
+                    <TextBlock Text="Select a shipment above to inspect its booking, addresses, packages, and history."
+                               HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource MutedTextBrush}">
+                        <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding SelectedShipment}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                    </TextBlock>
+                    <ContentControl Content="{Binding SelectedShipment}">
+                        <ContentControl.Style><Style TargetType="ContentControl"><Setter Property="Visibility" Value="Visible" /><Style.Triggers><DataTrigger Binding="{Binding SelectedShipment}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></ContentControl.Style>
+                        <ContentControl.ContentTemplate>
+                            <DataTemplate DataType="{x:Type domain:Shipment}">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                                    <DockPanel>
+                                        <TextBlock Text="{Binding ShipmentNumber}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource NavyBrush}" />
+                                        <controls:ShipmentStatusBadge DockPanel.Dock="Right" Status="{Binding Status}" />
+                                    </DockPanel>
+                                    <UniformGrid Grid.Row="1" Columns="4" Margin="0,10,0,0">
+                                        <StackPanel><TextBlock Text="CUSTOMER" FontSize="9" Foreground="{StaticResource MutedTextBrush}" /><TextBlock Text="{Binding Customer}" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /></StackPanel>
+                                        <StackPanel><TextBlock Text="ROUTE" FontSize="9" Foreground="{StaticResource MutedTextBrush}" /><TextBlock Text="{Binding Origin}" FontSize="11" FontWeight="SemiBold" /></StackPanel>
+                                        <StackPanel><TextBlock Text="TO" FontSize="9" Foreground="{StaticResource MutedTextBrush}" /><TextBlock Text="{Binding Destination}" FontSize="11" FontWeight="SemiBold" /></StackPanel>
+                                        <StackPanel><TextBlock Text="BOOKED" FontSize="9" Foreground="{StaticResource MutedTextBrush}" /><TextBlock Text="{Binding BookingDate, StringFormat={}{0:dd MMM yyyy}}" FontSize="11" FontWeight="SemiBold" /></StackPanel>
+                                    </UniformGrid>
+                                    <Grid Grid.Row="2" Margin="0,10,0,8">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <StackPanel><TextBlock Text="COLLECTION" FontSize="9" Foreground="{StaticResource MutedTextBrush}" /><TextBlock Text="{Binding CollectionAddress.ContactName}" FontSize="10" FontWeight="SemiBold" /><TextBlock Text="{Binding CollectionAddress.AddressLine1}" FontSize="10" /><TextBlock FontSize="10"><TextBlock.Text><MultiBinding StringFormat="{}{0}, {1} · {2}"><Binding Path="CollectionAddress.City" /><Binding Path="CollectionAddress.PostalCode" /><Binding Path="CollectionAddress.CountryCode" /></MultiBinding></TextBlock.Text></TextBlock></StackPanel>
+                                        <StackPanel Grid.Column="1"><TextBlock Text="DELIVERY" FontSize="9" Foreground="{StaticResource MutedTextBrush}" /><TextBlock Text="{Binding DeliveryAddress.ContactName}" FontSize="10" FontWeight="SemiBold" /><TextBlock Text="{Binding DeliveryAddress.AddressLine1}" FontSize="10" /><TextBlock FontSize="10"><TextBlock.Text><MultiBinding StringFormat="{}{0}, {1} · {2}"><Binding Path="DeliveryAddress.City" /><Binding Path="DeliveryAddress.PostalCode" /><Binding Path="DeliveryAddress.CountryCode" /></MultiBinding></TextBlock.Text></TextBlock></StackPanel>
+                                        <StackPanel Grid.Column="2"><TextBlock Text="PACKAGE PROFILE" FontSize="9" Foreground="{StaticResource MutedTextBrush}" /><TextBlock Text="{Binding Package.GoodsDescription}" FontSize="10" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /><TextBlock FontSize="10"><TextBlock.Text><MultiBinding StringFormat="{}{0} packages · {1} pallets"><Binding Path="PackageCount" /><Binding Path="PalletCount" /></MultiBinding></TextBlock.Text></TextBlock><TextBlock Text="{Binding WeightKg, StringFormat={}{0:N0} kg gross}" FontSize="10" /></StackPanel>
+                                    </Grid>
+                                    <StackPanel Grid.Row="3">
+                                        <TextBlock Text="STATUS HISTORY" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,4" />
+                                        <ItemsControl ItemsSource="{Binding StatusHistory}" MaxHeight="66">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,1">
+                                                        <TextBlock Text="{Binding OccurredAt, StringFormat={}{0:dd MMM HH:mm}}" Width="100" FontSize="9" Foreground="{StaticResource MutedTextBrush}" />
+                                                        <TextBlock Text="{Binding Status, Converter={StaticResource ShipmentStatusDisplayConverter}}" Width="130" FontSize="9" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{Binding Note}" FontSize="9" Foreground="{StaticResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ContentControl.ContentTemplate>
+                    </ContentControl>
+                </Grid>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="UPDATE LIFECYCLE" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource MutedTextBrush}" />
+                    <TextBlock Text="Choose a valid next state" FontSize="10" Margin="0,3,0,4" />
+                    <ComboBox ItemsSource="{Binding AvailableTransitions}" SelectedItem="{Binding SelectedTransition, Mode=TwoWay}" Margin="0,0,0,6">
+                        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding ., Converter={StaticResource ShipmentStatusDisplayConverter}}" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBox Text="{Binding TransitionNote, UpdateSourceTrigger=PropertyChanged}" ToolTip="Reason required for customs hold, failed delivery, or cancellation" />
+                    <Button Content="Apply status update" Command="{Binding ApplyTransitionCommand}" HorizontalAlignment="Left" Padding="11,6" Margin="0,0,0,9" />
+                    <TextBlock Text="CANCEL BOOKING" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource MutedTextBrush}" />
+                    <TextBox Text="{Binding CancellationReasonDraft, UpdateSourceTrigger=PropertyChanged}" ToolTip="Cancellation reason (required)" />
+                    <Button Content="Cancel shipment" Command="{Binding CancelSelectedShipmentCommand}" HorizontalAlignment="Left" Padding="11,6" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

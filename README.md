@@ -4,7 +4,7 @@
 
 ## Current state
 
-Phase 1 is implemented: a WPF shell, operations dashboard, road-freight shipment board, sample data, dependency injection, and manual/CommunityToolkit MVVM learning examples. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verification and the next step.
+Phases 1 and 2 are implemented. Phase 2 adds in-memory shipment workspaces, editing and lifecycle workflows, filtering, validation, history, and address/package details. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verification and the next step.
 
 ## Planned technology
 
@@ -12,7 +12,7 @@ Phase 1 is implemented: a WPF shell, operations dashboard, road-freight shipment
 - CommunityToolkit.Mvvm and Microsoft.Extensions.DependencyInjection
 - In-memory repositories for Phases 1–2; SQL Server LocalDB and EF Core migrations from Phase 3
 - Dapper for selected read/reporting queries where it adds value
-- ASP.NET Core Web API, Serilog, xUnit, and Git as later phases require
+- ASP.NET Core Web API and Serilog in later phases; xUnit tests are included from Phase 2
 
 Use stable package releases compatible with the selected target framework. Package versions will be checked and pinned when each project is introduced, rather than guessed in advance.
 
@@ -34,6 +34,7 @@ From the repository root, run:
 ```powershell
 dotnet build FreightCore.sln
 dotnet run --project FreightCore.Desktop/FreightCore.Desktop.csproj
+dotnet test FreightCore.Tests/FreightCore.Tests.csproj
 ```
 
-The shipment list is read from an in-memory service. Database access is intentionally not part of Phase 1.
+Shipment data is provided by the in-memory service through Phase 2. Database access begins in Phase 3.

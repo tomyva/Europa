@@ -41,8 +41,14 @@ Implement in small, reviewable increments. Explain the business need, technical 
 
 ## Phase 1 delivery
 
-The first increment delivers the WPF application shell, dashboard, road-freight shipment list, future-module placeholders, shipment domain model, in-memory shipment service, service interface, dependency injection, observable collections, data binding, commands, and manual plus CommunityToolkit MVVM examples. Persistence, shipment editing, search, and validation remain in later phases.
+The Phase 1 increment delivered the WPF application shell, dashboard, road-freight shipment list, future-module placeholders, shipment domain model, in-memory shipment service, service interface, dependency injection, observable collections, data binding, commands, and manual plus CommunityToolkit MVVM examples. Phase 2 added shipment editing, search, validation, lifecycle workflows, and view-model tests.
+
+## Phase 2 scope
+
+Keep the in-memory service and extend the existing application. Deliver incrementally: shipment master-detail selection; create/edit/cancel workflows; search by shipment number and customer; status filtering, sorting and grouping; lifecycle transitions and exception states; form validation and Save/Cancel commands; unsaved-change detection; tabbed shipment workspaces and view-model lifecycle; shipment status history; collection/delivery addresses; and package/pallet details. Add focused view-model unit tests. The lifecycle is Booked → Collected → At Origin Depot → In Transit → At Destination Depot → Out for Delivery → Delivered, with Cancelled, Customs Hold, and Failed Delivery exceptions.
+
+Phase 2 is complete. The application now provides master-detail selection, in-memory create/edit/cancel, shipment/customer search, status filtering, sorting and grouping, the required lifecycle and exception states, validation, Save/Cancel, unsaved-change detection, tabbed workspaces, status history, collection/delivery addresses, and package/pallet detail. View-model and domain lifecycle tests cover the key rules.
 
 ## Out of scope until requested
 
-Do not begin Phase 1 merely because project preparation has completed. Do not build every module up front, introduce unnecessary abstractions, or represent FreightCore as Europa's actual product or architecture.
+Implement only the phase currently requested. Do not build every module up front, introduce unnecessary abstractions, or represent FreightCore as Europa's actual product or architecture.

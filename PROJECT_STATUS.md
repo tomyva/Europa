@@ -2,9 +2,9 @@
 
 ## Current status
 
-**Stage:** Phase 1 implemented and build verified; ready for Phase 2.
+**Stage:** Phases 1 and 2 are complete and verified; ready for Phase 3.
 
-The workspace began empty. The Phase 1 WPF foundation is now implemented. It includes a dashboard, navigation, road-freight shipment list, placeholder pages, a shipment domain model, an application service interface, an in-memory implementation, dependency injection, and manual plus CommunityToolkit MVVM examples. No database schema or migrations have been created.
+The Phase 1 WPF foundation and Phase 2 shipment workflows are implemented. FreightCore includes a dashboard, navigation, road-freight workspaces, placeholder pages, a shipment domain model, an application service interface, an in-memory implementation, dependency injection, and manual plus CommunityToolkit MVVM examples. No database schema or migrations have been created.
 
 ## Environment inspection
 
@@ -16,7 +16,7 @@ The workspace began empty. The Phase 1 WPF foundation is now implemented. It inc
 | SQL Server LocalDB | `SqlLocalDB.exe` and `sqlcmd.exe` found; `sqllocaldb info` lists `MSSQLLocalDB` |
 | LocalDB instance details | Reading the instance registry configuration failed with an access error. Confirm the instance can start/connect during Phase 3. |
 | Visual Studio/MSBuild | `devenv` and `msbuild` were not found on PATH. The installed .NET SDK includes MSBuild, but a full Visual Studio installation was not confirmed. |
-| Existing code or repository guidance | None found in the initially empty workspace. |
+| Existing code or repository guidance | The repository was initialized for the FreightCore learning project. |
 
 ## Phase 1 delivered
 
@@ -32,10 +32,22 @@ The workspace began empty. The Phase 1 WPF foundation is now implemented. It inc
 
 - `dotnet build FreightCore.sln` — succeeded with 0 warnings and 0 errors after NuGet restore.
 - Launched the WPF application and captured a rendered main-window snapshot. Further UI interaction was stopped by the learner with Escape, so additional navigation-state checks were not performed.
-- No automated test project exists yet, and no tests were run.
+- Phase 1 did not yet include automated tests; Phase 2 added the test project.
 - Package references: CommunityToolkit.Mvvm 8.4.2 and Microsoft.Extensions.DependencyInjection 10.0.0.
 
-`dotnet --info` reported SDK/runtime details but exited with a Windows Service Control Manager access error while probing workload installation state. Direct SDK and runtime enumeration succeeded. This does not establish that WPF restore/build succeeds; that should be checked when Phase 1 is authorized.
+## Phase 2 delivered
+
+- Master-detail selection with collection/delivery addresses, package profile, and shipment status history.
+- Create, edit, cancel-booking, and discard-draft commands using the existing in-memory service. Duplicate shipment numbers are rejected.
+- Search by shipment number/customer; status filter; sortable and groupable `ICollectionView`.
+- Domain-enforced shipment lifecycle and exception transitions with reason notes and history snapshots.
+- Form validation through `INotifyDataErrorInfo`, Save/Cancel, dirty-state tracking, and dirty-tab close prevention.
+- Tabbed board/editor workspaces and template selection; WPF status control, resource dictionaries, converter, attached properties, and routed-event examples.
+- Build: `dotnet build FreightCore.sln --no-restore --verbosity minimal -m:1` succeeded with 0 warnings and 0 errors.
+- Tests: `dotnet test FreightCore.Tests/FreightCore.Tests.csproj --no-build --no-restore` passed 16/16. VSTest needed local loopback access outside the restricted sandbox.
+- No database access was added. LocalDB remains Phase 3.
+
+`dotnet --info` reported SDK/runtime details but exited with a Windows Service Control Manager access error while probing workload installation state. Direct SDK/runtime enumeration succeeded, and the WPF solution was subsequently built successfully.
 
 ## Roadmap
 
@@ -63,14 +75,14 @@ The workspace began empty. The Phase 1 WPF foundation is now implemented. It inc
 - Desktop view models use CommunityToolkit.Mvvm; a side-by-side manual example remains for learning.
 - Keep the sample service synchronous and in-memory until later phases introduce async requirements and persistence.
 
-## Known issues and pending tasks
+## Known issues and next steps
 
 - The LocalDB instance is discoverable by name, but its registry configuration could not be read in this environment; validate connectivity later.
 - A full Visual Studio installation was not confirmed. The command-line .NET SDK is present.
-- Shipment search, editing, and validation are not implemented; these belong to Phase 2.
+- Visual interaction coverage for the new editor and tab workflows has not been captured; the WPF solution builds and the view-model/domain tests pass.
 - Navigation pages outside Dashboard and Road Freight are placeholders.
-- Next: implement road-freight CRUD and validation with in-memory data, after reviewing this status and the existing solution.
+- Next: Phase 3 introduces LocalDB and EF Core persistence after verifying LocalDB connectivity.
 
 ## Git
 
-Git was initialized during project preparation. A Phase 1 checkpoint commit is created after the successful solution build.
+Git was initialized during project preparation. Phase 1 checkpoint: `1c9b904`. The Phase 2 checkpoint is recorded in Git after successful build and test verification.

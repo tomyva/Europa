@@ -6,7 +6,24 @@ Use a pragmatic modular monolith: one deployable WPF application initially, orga
 
 ### Phase 1 implementation
 
-The first increment has four projects: `FreightCore.Domain` owns the shipment model; `FreightCore.Application` defines `IShipmentService`; `FreightCore.Infrastructure` supplies `InMemoryShipmentService`; and `FreightCore.Desktop` owns WPF views, view models, manual MVVM teaching examples, and the composition root. This is a deliberately small vertical slice. The interface and sample service return a read-only snapshot; the desktop copies it into an `ObservableCollection` for WPF collection notifications. No database package or database dependency is present.
+The first increment has four application projects: `FreightCore.Domain` owns the shipment model; `FreightCore.Application` defines `IShipmentService`; `FreightCore.Infrastructure` supplies `InMemoryShipmentService`; and `FreightCore.Desktop` owns WPF views, view models, manual MVVM teaching examples, and the composition root. `FreightCore.Tests` now contains view-model unit tests. This is a deliberately small vertical slice. The interface and sample service return a read-only snapshot; the desktop copies it into an `ObservableCollection` for WPF collection notifications. No database package or database dependency is present.
+
+### Phase 2 increment 1: master-detail selection
+
+`ShipmentListViewModel.SelectedShipment` is the selection source. The grid's two-way `SelectedItem` binding updates it; a detail `ContentControl` presents the selected entity through a `DataTemplate`, and a style trigger shows an empty-state message when there is no selection. Selection display logic stays in the view; the view model exposes state and does not reference WPF controls. Tests cover loading the service snapshot and notifying when the selection changes.
+
+### Phase 2: shipment workflows
+
+- `Shipment` is an immutable record. Booking edits and status changes return replacement snapshots, so `ObservableCollection` replacement notifies the grid without making the domain entity a WPF view model.
+- The lifecycle is enforced in the domain: Booked → Collected → At Origin Depot → In Transit → At Destination Depot → Out for Delivery → Delivered. Customs Hold remembers the previous operational state and can resume it; Failed Delivery can return to Out for Delivery; cancellation, customs hold, and failed delivery require a note. Delivered and Cancelled are terminal.
+- `IShipmentService` supports in-memory create, update, and status transitions. Shipment numbers are unique ignoring case. The collection and delivery addresses, package profile, pallet/package counts, dimensions, and append-only status-history snapshots live on the shipment.
+- `ShipmentListViewModel` creates a `CollectionViewSource` over its `ObservableCollection`. The resulting `ICollectionView` owns search/status filtering, default date sorting, user sorting, and optional status grouping. The source's `Filter` event evaluates the current query and filter values.
+- `ShipmentEditorViewModel` derives from CommunityToolkit's `ObservableValidator`, which implements `INotifyDataErrorInfo`. The draft is separate from the domain record. It compares an original snapshot with current fields for `IsDirty`; Save is enabled only for changed, valid data. Explicit Cancel discards the draft. A dirty editor tab cannot be closed with its close button.
+- The board and editors share a TabControl workspace. `ShipmentWorkspaceTemplateSelector` selects the board or editor `DataTemplate` based on the tab view-model type. Save and Cancel events let the list view model replace/create the entity and manage workspace lifetime.
+- `ShipmentStatusBadge.Status` is a WPF dependency property; its `ControlTemplate` and status triggers style the rendered status. `ShipmentStatusDisplayConverter` provides readable labels and group names. Resource dictionaries separate colours from control styles.
+- `ShipmentInteractionAssist` demonstrates attached dependency properties. Its DataGrid `MouseDoubleClick` handler uses the bubbling routed event to open the selected shipment; its TextBox `PreviewKeyDown` handler uses the tunnelling event to submit a valid form on Enter. It delegates to `ICommand` and does not put business logic in code-behind.
+
+The view model references WPF's `ICollectionView` because filtering, sorting, and grouping are presentation concerns. Domain and application projects remain WPF-independent. When LocalDB arrives, the repository implementation can replace the in-memory service without changing those view behaviors.
 
 The desktop currently uses CommunityToolkit source generators in its production view models. The dashboard also hosts a small manual counter example using `INotifyPropertyChanged` and a hand-written `ICommand`, alongside the equivalent toolkit implementation.
 

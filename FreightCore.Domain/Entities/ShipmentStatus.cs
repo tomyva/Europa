@@ -3,8 +3,13 @@ namespace FreightCore.Domain.Entities;
 public enum ShipmentStatus
 {
     Booked,
+    Collected,
+    AtOriginDepot,
     InTransit,
-    AtDepot,
+    AtDestinationDepot,
+    OutForDelivery,
+    Delivered,
     CustomsHold,
-    Delivered
+    FailedDelivery,
+    Cancelled
 }

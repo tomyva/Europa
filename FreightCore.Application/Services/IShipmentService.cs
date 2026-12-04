@@ -6,4 +6,10 @@ namespace FreightCore.Application.Services;
 public interface IShipmentService
 {
     IReadOnlyList<Shipment> GetShipments();
+
+    Shipment CreateShipment(Shipment shipment);
+
+    Shipment UpdateShipment(Shipment shipment);
+
+    Shipment TransitionShipment(Guid shipmentId, ShipmentStatus status, string? note, DateTime occurredAt);
 }

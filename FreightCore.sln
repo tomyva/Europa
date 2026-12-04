@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FreightCore.Infrastructure"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FreightCore.Desktop", "FreightCore.Desktop\FreightCore.Desktop.csproj", "{3E47F39E-D60C-45E2-A308-0BB80C5F0CD2}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FreightCore.Tests", "FreightCore.Tests\FreightCore.Tests.csproj", "{A553768E-5D30-40EA-9FF3-2E27A493AE97}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -69,6 +71,18 @@ Global
 		{3E47F39E-D60C-45E2-A308-0BB80C5F0CD2}.Release|x64.Build.0 = Release|Any CPU
 		{3E47F39E-D60C-45E2-A308-0BB80C5F0CD2}.Release|x86.ActiveCfg = Release|Any CPU
 		{3E47F39E-D60C-45E2-A308-0BB80C5F0CD2}.Release|x86.Build.0 = Release|Any CPU
+		{A553768E-5D30-40EA-9FF3-2E27A493AE97}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A553768E-5D30-40EA-9FF3-2E27A493AE97}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A553768E-5D30-40EA-9FF3-2E27A493AE97}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A553768E-5D30-40EA-9FF3-2E27A493AE97}.Debug|x64.Build.0 = Debug|Any CPU
+		{A553768E-5D30-40EA-9FF3-2E27A493AE97}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A553768E-5D30-40EA-9FF3-2E27A493AE97}.Debug|x86.Build.0 = Debug|Any CPU
+		{A553768E-5D30-40EA-9FF3-2E27A493AE97}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A553768E-5D30-40EA-9FF3-2E27A493AE97}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A553768E-5D30-40EA-9FF3-2E27A493AE97}.Release|x64.ActiveCfg = Release|Any CPU
+		{A553768E-5D30-40EA-9FF3-2E27A493AE97}.Release|x64.Build.0 = Release|Any CPU
+		{A553768E-5D30-40EA-9FF3-2E27A493AE97}.Release|x86.ActiveCfg = Release|Any CPU
+		{A553768E-5D30-40EA-9FF3-2E27A493AE97}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

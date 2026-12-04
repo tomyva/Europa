@@ -1,50 +1,30 @@
 <UserControl x:Class="FreightCore.Desktop.Views.RoadFreightView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:domain="clr-namespace:FreightCore.Domain.Entities;assembly=FreightCore.Domain">
-    <Grid Margin="28,24,28,26">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="16" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-        <Grid>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-            <StackPanel>
-                <TextBlock Text="Shipment board" FontSize="22" FontWeight="SemiBold" />
-                <TextBlock Text="Road freight bookings and current operational status." FontSize="12" Foreground="{StaticResource MutedTextBrush}" Margin="0,5,0,0" />
-            </StackPanel>
-            <Border Grid.Column="1" Background="White" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" CornerRadius="5" Padding="12,8" VerticalAlignment="Center">
-                <TextBlock Text="{Binding Shipments.Count, StringFormat={}{0} SHIPMENTS}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedTextBrush}" />
-            </Border>
-        </Grid>
-
-        <DataGrid Grid.Row="2" ItemsSource="{Binding Shipments}" SelectedItem="{Binding SelectedShipment, Mode=TwoWay}" SelectionMode="Single" SelectionUnit="FullRow" CanUserSortColumns="True" IsSynchronizedWithCurrentItem="False">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="SHIPMENT NO." Binding="{Binding ShipmentNumber}" Width="135" />
-                <DataGridTextColumn Header="CUSTOMER" Binding="{Binding Customer}" Width="1.3*" />
-                <DataGridTextColumn Header="ORIGIN" Binding="{Binding Origin}" Width="1.1*" />
-                <DataGridTextColumn Header="DESTINATION" Binding="{Binding Destination}" Width="1.1*" />
-                <DataGridTextColumn Header="WEIGHT" Binding="{Binding WeightKg, StringFormat={}{0:N0} kg}" Width="110" />
-                <DataGridTextColumn Header="PALLETS" Binding="{Binding PalletCount}" Width="76" />
-                <DataGridTemplateColumn Header="STATUS" Width="128">
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <Border x:Name="StatusBadge" Background="#EDF1F5" CornerRadius="4" Padding="8,4" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                <TextBlock x:Name="StatusText" Text="{Binding Status}" FontSize="10" FontWeight="SemiBold" Foreground="#58677A" />
-                            </Border>
-                            <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding Status}" Value="InTransit"><Setter TargetName="StatusBadge" Property="Background" Value="#E5F1FA" /><Setter TargetName="StatusText" Property="Foreground" Value="#236997" /></DataTrigger>
-                                <DataTrigger Binding="{Binding Status}" Value="AtDepot"><Setter TargetName="StatusBadge" Property="Background" Value="#F0EBFA" /><Setter TargetName="StatusText" Property="Foreground" Value="#694CA0" /></DataTrigger>
-                                <DataTrigger Binding="{Binding Status}" Value="CustomsHold"><Setter TargetName="StatusBadge" Property="Background" Value="#FFF3DF" /><Setter TargetName="StatusText" Property="Foreground" Value="#94610A" /></DataTrigger>
-                                <DataTrigger Binding="{Binding Status}" Value="Delivered"><Setter TargetName="StatusBadge" Property="Background" Value="#E5F4ED" /><Setter TargetName="StatusText" Property="Foreground" Value="#2D7656" /></DataTrigger>
-                                <DataTrigger Binding="{Binding Status}" Value="Booked"><Setter TargetName="StatusBadge" Property="Background" Value="#EDF1F5" /><Setter TargetName="StatusText" Property="Foreground" Value="#58677A" /></DataTrigger>
-                            </DataTemplate.Triggers>
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-                <DataGridTextColumn Header="BOOKED" Binding="{Binding BookingDate, StringFormat={}{0:dd MMM yyyy}}" Width="115" />
-            </DataGrid.Columns>
-        </DataGrid>
-    </Grid>
+             xmlns:vm="clr-namespace:FreightCore.Desktop.ViewModels"
+             xmlns:views="clr-namespace:FreightCore.Desktop.Views">
+    <UserControl.Resources>
+        <DataTemplate x:Key="BoardWorkspaceTemplate"><views:ShipmentBoardView /></DataTemplate>
+        <DataTemplate x:Key="EditorWorkspaceTemplate"><views:ShipmentEditorView /></DataTemplate>
+        <vm:ShipmentWorkspaceTemplateSelector x:Key="WorkspaceTemplateSelector"
+            BoardTemplate="{StaticResource BoardWorkspaceTemplate}"
+            EditorTemplate="{StaticResource EditorWorkspaceTemplate}" />
+        <DataTemplate x:Key="WorkspaceHeaderTemplate">
+            <DockPanel LastChildFill="False" MinWidth="116">
+                <Button DockPanel.Dock="Right" Content="×" Padding="5,0" Margin="8,-2,0,-2"
+                        FontSize="14" Background="Transparent" BorderThickness="0"
+                        IsEnabled="{Binding CanClose}"
+                        Command="{Binding DataContext.CloseWorkspaceCommand, RelativeSource={RelativeSource AncestorType=TabControl}}"
+                        CommandParameter="{Binding}" ToolTip="Close when there are no unsaved changes">
+                    <Button.Style><Style TargetType="Button"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding IsClosable}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Button.Style>
+                </Button>
+                <TextBlock Text="{Binding TabTitle}" VerticalAlignment="Center" />
+            </DockPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <TabControl ItemsSource="{Binding WorkspaceTabs}"
+                SelectedItem="{Binding ActiveWorkspace, Mode=TwoWay}"
+                ItemTemplate="{StaticResource WorkspaceHeaderTemplate}"
+                ContentTemplateSelector="{StaticResource WorkspaceTemplateSelector}"
+                Background="{StaticResource CanvasBrush}" BorderThickness="0" Padding="0,4,0,0" />
 </UserControl>
