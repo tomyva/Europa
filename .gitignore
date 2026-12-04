@@ -1,0 +1,14 @@
+# Build output
+**/bin/
+**/obj/
+.vs/
+
+# Visual Studio user state
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# ReSharper
+_ReSharper*/
+*.DotSettings.user
